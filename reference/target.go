@@ -183,11 +183,14 @@ func (target Target) Matches(origin MatchableOrigin) bool {
 			continue
 		}
 
-		if target.Type == cty.DynamicPseudoType {
+		if isContainerType := target.Type == cty.DynamicPseudoType ||
+			target.Type.IsCollectionType() ||
+			target.Type.IsTupleType() ||
+			target.Type.IsObjectType(); isContainerType && len(target.NestedTargets) == 0 {
 			// Account for the case where the origin address points to a nested
 			// segment, which the target address doesn't explicitly contain
 			// but implies.
-			// e.g. If self.foo target is of "any type" (cty.DynamicPseudoType),
+			// e.g. If self.foo target is of "any type", or an indexable type (cty.DynamicPseudoType),
 			// then we assume it is a match for self.foo.anything
 			// by ignoring the last "anything" segment.
 			if len(target.Addr) < len(origin.Address()) {

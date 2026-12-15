@@ -305,6 +305,38 @@ func TestTargets_Match(t *testing.T) {
 			},
 			true,
 		},
+		{
+			"indexed variable target",
+			Targets{
+				{
+					Addr: lang.Address{
+						lang.RootStep{Name: "var"},
+						lang.AttrStep{Name: "plain"},
+					},
+					Type: cty.Map(cty.List(cty.String)),
+				},
+			},
+			LocalOrigin{
+				Addr: lang.Address{
+					lang.RootStep{Name: "var"},
+					lang.AttrStep{Name: "plain"},
+					lang.IndexStep{Key: cty.StringVal("k")},
+				},
+				Constraints: OriginConstraints{
+					{OfType: cty.List(cty.String)},
+				},
+			},
+			Targets{
+				Target{
+					Addr: lang.Address{
+						lang.RootStep{Name: "var"},
+						lang.AttrStep{Name: "plain"},
+					},
+					Type: cty.Map(cty.List(cty.String)),
+				},
+			},
+			true,
+		},
 	}
 	for i, tc := range testCases {
 		t.Run(fmt.Sprintf("%d-%s", i, tc.name), func(t *testing.T) {
